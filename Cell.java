@@ -4,7 +4,7 @@ import javax.swing.*;
 
 public class Cell extends JButton {
     public Cell(String text) {
-        super(text);
+        super(" ");
         setFocusPainted(false);
         setName("Button" + text);
     }
