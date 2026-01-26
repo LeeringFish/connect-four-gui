@@ -31,6 +31,7 @@ public class ConnectFour extends JFrame {
         createBoard();
 
         JButton resetButton = new JButton("Reset");
+        resetButton.setName("ButtonReset");
         resetButton.addActionListener(e -> resetBoard());
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         bottomPanel.add(resetButton);
@@ -78,7 +79,7 @@ public class ConnectFour extends JFrame {
     }
 
     private boolean checkForWin() {
-        return checkRows() || checkColumns();
+        return checkRows() || checkColumns() || checkDiagonals();
     }
 
     private boolean checkRows() {
@@ -145,6 +146,54 @@ public class ConnectFour extends JFrame {
             }
         }
         return false;
+    }
+
+    private boolean checkDiagonals() {
+        for (int row = 0; row <= 2; row++) {
+            for (int col = 0; col < 7; col++) {
+                String text = board[row][col].getText();
+
+                if (text.equals(" ")) {
+                    continue;
+                }
+
+                if (col >= 3 && checkLeft(text, row, col)) {
+                    return true;
+                }
+
+                if (col <= 3 && checkRight(text, row, col)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean checkLeft(String player, int row, int col) {
+        for (int i = 1; i <= 3; i++) {
+            if (!player.equals(board[row + i][col - i].getText())) {
+                return false;
+            }
+        }
+            for (int i = 0; i <= 3; i++) {
+                board[row + i][col - i].setBackground(Color.green);
+            }
+
+            return true;
+    }
+
+    private boolean checkRight(String player, int row, int col) {
+        for (int i = 1; i <= 3; i++) {
+            if (!player.equals(board[row + i][col + i].getText())) {
+                return false;
+            }
+        }
+
+        for (int i = 0; i <= 3; i++) {
+            board[row + i][col + i].setBackground(Color.green);
+        }
+
+        return true;
     }
 
     private void resetBoard() {
