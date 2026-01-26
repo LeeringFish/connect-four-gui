@@ -10,8 +10,10 @@ public class ConnectFour extends JFrame {
     private final Cell[][] board;
     private final Map<Integer, Integer> firstFreeCells;
     private final JPanel gridPanel;
+    boolean gameRunning;
 
     public ConnectFour() {
+        gameRunning = true;
         turn = "X";
         board = new Cell[6][7];
         firstFreeCells = new HashMap<>();
@@ -49,22 +51,67 @@ public class ConnectFour extends JFrame {
                 Cell cell = new Cell(String.format("%c%d", col, row), j);
                 cell.setBackground(Color.lightGray);
                 cell.addActionListener(e -> {
-                    int colNum = cell.getColumnNum();
-                    int freeRowIndex = getNextFreeCell(colNum);
-                    if (freeRowIndex < 0) {
-                        return;
+                    if (gameRunning) {
+                        int colNum = cell.getColumnNum();
+                        int freeRowIndex = getNextFreeCell(colNum);
+                        if (freeRowIndex < 0) {
+                            return;
+                        }
+
+                        board[freeRowIndex][colNum].setText(turn);
+
+                        firstFreeCells.put(colNum, freeRowIndex - 1);
+
+                        if (checkForWin()) {
+                            gameRunning = false;
+                        }
+
+                        nextTurn();
                     }
 
-                    board[freeRowIndex][colNum].setText(turn);
-
-                    firstFreeCells.put(colNum, freeRowIndex - 1);
-                    nextTurn();
                 });
 
                 board[i][j] = cell;
                 gridPanel.add(cell);
             }
         }
+    }
+
+    private boolean checkForWin() {
+        return checkRows();
+    }
+
+    private boolean checkRows() {
+        for (int row = 0; row < 6; row++) {
+            int inARow = 0;
+            String currentPlayer = "";
+
+            for (int col = 0; col < 7; col++) {
+                String text = board[row][col].getText();
+
+                if (text.equals(" ")) {
+                    inARow = 0;
+                    currentPlayer = "";
+                    continue;
+                }
+
+                if (text.equals(currentPlayer)) {
+                    inARow++;
+                } else {
+                    currentPlayer = text;
+                    inARow = 1;
+                }
+
+                if (inARow == 4) {
+                    for (int i = 0; i < 4; i++) {
+                        board[row][col - i].setBackground(Color.green);
+                    }
+
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void resetBoard() {
@@ -76,6 +123,7 @@ public class ConnectFour extends JFrame {
                 for (int i = 0; i < 7; i++) {
                     firstFreeCells.put(i, 5);
                 }
+                gameRunning = true;
                 turn = "X";
             }
         }
