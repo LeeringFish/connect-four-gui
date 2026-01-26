@@ -78,7 +78,7 @@ public class ConnectFour extends JFrame {
     }
 
     private boolean checkForWin() {
-        return checkRows();
+        return checkRows() || checkColumns();
     }
 
     private boolean checkRows() {
@@ -105,6 +105,39 @@ public class ConnectFour extends JFrame {
                 if (inARow == 4) {
                     for (int i = 0; i < 4; i++) {
                         board[row][col - i].setBackground(Color.green);
+                    }
+
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean checkColumns() {
+        for (int col = 0; col < 7; col++) {
+            int inARow = 0;
+            String currentPlayer = "";
+
+            for (int row = 0; row < 6; row++) {
+                String text = board[row][col].getText();
+
+                if (text.equals(" ")) {
+                    inARow = 0;
+                    currentPlayer = "";
+                    continue;
+                }
+
+                if (text.equals(currentPlayer)) {
+                    inARow++;
+                } else {
+                    currentPlayer = text;
+                    inARow = 1;
+                }
+
+                if (inARow == 4) {
+                    for (int i = 0; i < 4; i++) {
+                        board[row - i][col].setBackground(Color.green);
                     }
 
                     return true;
